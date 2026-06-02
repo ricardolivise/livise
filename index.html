@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>WebAR: Sólidos Geométricos Interactivos</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/studio-backend/master/src/modules/marker/arjs-gestures.js"></script>
+
+    <style>
+        body, html { width: 100%; height: 100%; margin: 0; overflow: hidden; font-family: sans-serif; }
+        #ui-menu {
+            position: absolute; bottom: 20px; left: 0; width: 100%; z-index: 9999;
+            display: flex; overflow-x: auto; white-space: nowrap; padding: 10px;
+            background: rgba(0,0,0,0.5); justify-content: center;
+        }
+        .btn {
+            background: white; border: none; padding: 10px 15px; margin: 0 5px;
+            border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        .btn.active { background: #4CAF50; color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="ui-menu">
+        <button class="btn active" onclick="showSolid('cubo')">Cubo</button>
+        <button class="btn" onclick="showSolid('esfera')">Esfera</button>
+        <button class="btn" onclick="showSolid('cilindro')">Cilindro</button>
+        <button class="btn" onclick="showSolid('cono')">Cono</button>
+    </div>
+
+    <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" 
+             vr-mode-ui="enabled: false" gesture-detector>
+        
+        <a-marker preset="hiro">
+            <a-entity id="main-group" gesture-handler>
+                
+                <a-entity id="cubo" visible="true">
+                    <a-box color="tomato" scale="0.4 0.4 0.4"></a-box>
+                    <a-box color="white" scale="0.405 0.405 0.405" material="wireframe: true"></a-box>
+                    <a-text value="Vertice" position="0.3 0.3 0.3" look-at="[camera]" scale="0.5 0.5 0.5"></a-text>
+                </a-entity>
+
+                <a-entity id="esfera" visible="false">
+                    <a-sphere color="dodgerblue" radius="0.2"></a-sphere>
+                    <a-sphere color="white" radius="0.205" material="wireframe: true"></a-sphere>
+                    <a-text value="Radio" position="0.2 0.1 0" look-at="[camera]" scale="0.5 0.5 0.5"></a-text>
+                </a-entity>
+
+                <a-entity id="cilindro" visible="false">
+                    <a-cylinder color="gold" radius="0.15" height="0.4"></a-cylinder>
+                    <a-cylinder color="white" radius="0.155" height="0.41" material="wireframe: true"></a-cylinder>
+                    <a-text value="Altura" position="0.2 0 0" look-at="[camera]" scale="0.5 0.5 0.5"></a-text>
+                </a-entity>
+
+                <a-entity id="cono" visible="false">
+                    <a-cone color="crimson" radius-top="0" radius-bottom="0.2" height="0.4"></a-cone>
+                    <a-cone color="white" radius-top="0" radius-bottom="0.205" height="0.41" material="wireframe: true"></a-cone>
+                    <a-text value="Vertice" position="0 0.3 0" look-at="[camera]" scale="0.5 0.5 0.5"></a-text>
+                </a-entity>
+
+            </a-entity>
+        </a-marker>
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        // Lógica de navegación
+        function showSolid(id) {
+            // Resetear visibilidad
+            ['cubo', 'esfera', 'cilindro', 'cono'].forEach(s => {
+                document.getElementById(s).setAttribute('visible', s === id);
+            });
+            
+            // Resetear escala maestra
+            document.getElementById('main-group').setAttribute('scale', '1 1 1');
+            
+            // Actualizar botones
+            document.querySelectorAll('.btn').forEach(b => {
+                b.classList.toggle('active', b.innerText.toLowerCase() === id);
+            });
+        }
+
+        // Seguridad: forzar refresco de cámara si es necesario
+        window.onload = () => {
+            console.log("Escena cargada. AR.js inicializado.");
+        };
+    </script>
+</body>
+</html>
